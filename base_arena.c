@@ -15,7 +15,6 @@ const u64 arena_default_alignment = sizeof(void*);
 const u64 arena_default_commit_size = KB(4);
 const u64 arena_default_reserve_size = KB(64);
 
-
 typedef struct
 {
     u64 page_size;
@@ -94,7 +93,8 @@ vm_release(void* ptr, u64 size)
 #endif
 }
 
-Arena* arena_alloc(ArenaParams params)
+Arena* 
+arena_alloc(ArenaParams params)
 {
     Arena* arena = NULL;
 
@@ -129,7 +129,8 @@ Arena* arena_alloc(ArenaParams params)
     return arena;
 }
 
-void arena_release(Arena* arena)
+void 
+arena_release(Arena* arena)
 {
     Arena* a;
     Arena* tmp = NULL;
@@ -140,7 +141,8 @@ void arena_release(Arena* arena)
     }
 }
 
-static void* arena_push_impl(Arena* arena, u64 size, u64 align, bool zero)
+internal void* 
+arena_push_impl(Arena* arena, u64 size, u64 align, bool zero)
 {
     u64 size_to_zero = size;
     Arena* current = arena->current;
@@ -193,33 +195,39 @@ static void* arena_push_impl(Arena* arena, u64 size, u64 align, bool zero)
   return result;
 }
 
-void* arena_push(Arena* arena, u64 size)
+void*
+arena_push(Arena* arena, u64 size)
 {
     return arena_push_impl(arena, size, arena_default_alignment, 1);
 }
 
-void* arena_push_no_zero(Arena* arena, u64 size)
+void*
+arena_push_no_zero(Arena* arena, u64 size)
 {
     return arena_push_impl(arena, size, arena_default_alignment, 0);
 }
 
-void* arena_push_align(Arena* arena, u64 size, u64 align)
+void*
+arena_push_align(Arena* arena, u64 size, u64 align)
 {
     return arena_push_impl(arena, size, align, 1);
 }
 
-void* arena_push_align_no_zero(Arena* arena, u64 size, u64 align)
+void*
+arena_push_align_no_zero(Arena* arena, u64 size, u64 align)
 {
     return arena_push_impl(arena, size, align, 0);
 }
 
-u64 arena_position(Arena *arena)
+u64
+arena_position(Arena *arena)
 {
   Arena* current = arena->current;
   return current->base_pos + current->pos;
 }
 
-void arena_pop_to(Arena *arena, u64 pos)
+void
+arena_pop_to(Arena *arena, u64 pos)
 {
     pos = max(ARENA_HEADER_SIZE, pos);
     Arena* current = arena->current;
@@ -236,12 +244,14 @@ void arena_pop_to(Arena *arena, u64 pos)
     current->pos = new_pos;
 }
 
-void arena_clear(Arena* arena)
+void
+arena_clear(Arena* arena)
 {
     arena_pop_to(arena, 0);
 }
 
-void arena_pop(Arena *arena, u64 amount)
+void
+arena_pop(Arena *arena, u64 amount)
 {
     u64 pos_old = arena_position(arena);
     u64 pos_new = pos_old;
@@ -252,13 +262,15 @@ void arena_pop(Arena *arena, u64 amount)
     arena_pop_to(arena, pos_new);
 }
 
-ArenaTemp arena_temp_begin(Arena* arena)
+ArenaTemp 
+arena_temp_begin(Arena* arena)
 {
     ArenaTemp temp = {arena, arena->pos};
     return temp;
 }
 
-void arena_temp_end(ArenaTemp temp)
+void 
+arena_temp_end(ArenaTemp temp)
 {
     arena_pop_to(temp.arena, temp.pos);
 }
@@ -291,4 +303,3 @@ arena_make_allocator(Arena* arena)
     const Allocator arena_allocator = { &arena_alloc_vtable, arena };
     return arena_allocator;
 }
-
