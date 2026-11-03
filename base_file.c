@@ -21,7 +21,7 @@ file_stdin(void)
     return result;
 }
 
-File 
+File
 file_stdout(void)
 {
     File result = {0};

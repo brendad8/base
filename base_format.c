@@ -99,6 +99,29 @@ int fmt_count(const char *fmt, ...)
     return result;
 }
 
+String8 fmt_print_arena(Arena* arena, const char* fmt, ...)
+{
+    String8 result = {0};
+    va_list ap;
+    va_start(ap, fmt);
+
+    // NOTE(bcall): plus one for null termination
+    u64 size_needed = fmt_vcount(fmt, ap) + 1;
+    u8* buf = arena_push_array(arena, u8, size_needed);
+
+    if (buf)
+    {
+        fmt_vprint_buf_max((char*)buf, size_needed, fmt, ap);
+        buf[size_needed] = '\0';
+
+        result.ptr = buf;
+        result.len = size_needed - 1;
+    }
+
+    va_end(ap);
+    return result;
+}
+
 String8 fmt_print_alloc(Allocator allocator, const char* fmt, ...)
 {
     String8 result = {0};

@@ -69,6 +69,14 @@ typedef int64_t   b64;
     #error "alignof not defined for this compiler"
 #endif
 
+#if COMPILER_GCC || COMPILER_CLANG
+    #define typeof(x) __typeof__(x)
+#elif defined(_MSC_VER)
+    #define typeof(x) decltype(x)
+#else
+    #error "typeof is not supported by this compiler"
+#endif
+
 #if COMPILER_MSVC
     #define align_type(x) __declspec(align(x))
 #elif COMPILER_CLANG || COMPILER_GCC
@@ -92,6 +100,8 @@ typedef int64_t   b64;
 #else
     #define assert(x) (void)(x)
 #endif
+
+#define lengthof(a)  ((sizeof(a) / sizeof(*(a))))
 
 #define mem_zero(ptr, len) memset((ptr), 0, (len))
 #define mem_copy(dest, src, len) memmove((dest), (src), (len))
@@ -127,6 +137,7 @@ typedef int64_t   b64;
  *          KEYWORDS
  ***************************************************************************/
 
+#define function static
 #define global static
 #define internal static
 #define local_persist static
