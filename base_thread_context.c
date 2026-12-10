@@ -7,6 +7,7 @@ void
 tctx_alloc(void)
 {
     ArenaParams params = {0};
+    params.reserve_size = MB(64);
     Arena* arena_0 = arena_alloc(params);
     Arena* arena_1 = arena_alloc(params);
 

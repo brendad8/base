@@ -73,11 +73,11 @@ void      arena_clear              (Arena* arena);
 ArenaTemp arena_temp_begin         (Arena* arena);
 void      arena_temp_end           (ArenaTemp temp);
 
-#define arena_push_array(arena, type, count)         (type*)arena_push_align((arena), sizeof(type)*(count), alignof(type)
-#define arena_push_array_no_zero(arena, type, count) (type*)arena_push_align_no_zero((arena), sizeof(type)*(count), alignof(type))
+#define   arena_push_array(arena, type, count)         (type*)arena_push_align((arena), sizeof(type)*(count), alignof(type)
+#define   arena_push_array_no_zero(arena, type, count) (type*)arena_push_align_no_zero((arena), sizeof(type)*(count), alignof(type))
 
-#define arena_push_struct(arena, type)               (type*)arena_push_align((arena), sizeof(type), alignof(type))
-#define arena_push_struct_no_zero(arena, type)       (type*)arena_push_align_no_zero((arena), sizeof(type), alignof(type))
+#define   arena_push_struct(arena, type)               (type*)arena_push_align((arena), sizeof(type), alignof(type))
+#define   arena_push_struct_no_zero(arena, type)       (type*)arena_push_align_no_zero((arena), sizeof(type), alignof(type))
 
 Allocator arena_make_allocator(Arena* arena);
 

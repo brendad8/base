@@ -39,22 +39,22 @@ typedef int64_t   b64;
  ***************************************************************************/
 
 #if defined(__clang__)
-    #define COMPILER_CLANG 1
+    #define Compiler_clang 1
 #elif defined(_MSC_VER)
-    #define COMPILER_MSVC 1
+    #define Compiler_msvc 1
 #elif defined(__GNUC__)
-    #define COMPILER_GCC 1
+    #define Compiler_gcc 1
 #else
     #error "unknown compiler"
 #endif
 
 
 #if defined(_WIN32)
-    #define OS_WINDOWS 1
+    #define OS_windows 1
 #elif defined(__linux__)
-    #define OS_LINUX 1
+    #define OS_linux 1
 #elif defined(__APPLE__)
-    #define OS_MAC 1
+    #define OS_mac 1
 #else
     #error "unknown platform"
 #endif
@@ -101,7 +101,7 @@ typedef int64_t   b64;
     #define assert(x) (void)(x)
 #endif
 
-#define lengthof(a)  ((sizeof(a) / sizeof(*(a))))
+#define countof(a)  ((sizeof(a) / sizeof(*(a))))
 
 #define mem_zero(ptr, len) memset((ptr), 0, (len))
 #define mem_copy(dest, src, len) memmove((dest), (src), (len))
@@ -137,7 +137,6 @@ typedef int64_t   b64;
  *          KEYWORDS
  ***************************************************************************/
 
-#define function static
 #define global static
 #define internal static
 #define local_persist static
