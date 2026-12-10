@@ -19,7 +19,7 @@ int     fprint      (File file, const char* fmt, ...) printf_format(2, 3);
 
 int     bprint      (char* buf, const char* fmt, ...) printf_format(2, 3);
 int     bnprint     (char* buf, int max, const char* fmt, ...) printf_format(3, 4);
-int     aprint      (Arena* arena, const char* fmt, ...) printf_format(2, 3);
+String8 aprint      (Arena* arena, const char* fmt, ...) printf_format(2, 3);
 
 int     fprintv     (File file, const char* fmt, va_list ap);
 int     bprintv     (char* buf, const char* fmt, va_list ap);

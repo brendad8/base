@@ -1,10 +1,9 @@
 
 #pragma once
 
-#include "base_core.h"
-#include "base_thread_context.h"
-#include "base_allocator.h"
-#include "base_string.h"
+/****************************************************************************
+ *          TYPES
+ ****************************************************************************/
 
 typedef struct 
 {
@@ -62,30 +61,19 @@ enum
 //
 // } FileInfo;
 
+/****************************************************************************
+ *          FUNCTIONS
+ ****************************************************************************/
+
 File   file_stdin       (void);
 File   file_stdout      (void);
 File   file_stderr      (void);
 
-File   file_open        (const u8* path, FileAccessFlags flags);
-File   file_open_str8   (String8 path, FileAccessFlags flags);
-
+File   file_open        (String8 path, FileAccessFlags flags);
 void   file_close       (File file);
 
 int    file_write       (File file, const u8* buf, int size);
-int    file_write_str8  (File file, String8 str);
-
 int    file_read        (File file, u8* buf, int size);
-int    file_read_str8   (File file, String8* str);
-
-String8   file_read_all                   (Allocator allocator, File file);
-// String8   file_read_all_from_path         (Allocator allocator, const u8* path);
-// String8   file_read_all_from_path_str8    (Allocator allocator, String8 path);
+String8    file_read_all    (File file, Arena* arena);
 
 u64    file_get_size    (File file);
-
-u64    file_get_read_pos     (File file);
-b32    file_set_read_pos     (File file, u64 pos);
-
-// bool   file_iter_start  (FileIter* iter, u8* path, FileIterFlags flags);
-// bool   file_iter_next   (FileIter* iter, FileInfo* info);
-// void   file_iter_end    (FileIter* iter);

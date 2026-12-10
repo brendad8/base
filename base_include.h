@@ -1,11 +1,21 @@
 
 #pragma once
 
-#include "base_core.h"
-#include "base_allocator.h"
-#include "base_arena.h"
-#include "base_thread_context.h"
-#include "base_file.h"
-#include "base_format.h"
-#include "base_linklist.h"
-#include "base_string.h"
+#include "core.h"
+
+#if OS_WINDOWS
+    #include <windows.h>
+#else
+    #include <sys/mman.h>
+    #include <unistd.h>
+    #include <fcntl.h>
+    #include <sys/stat.h>
+#endif
+
+#include "memory.h"
+#include "linklist.h"
+#include "arena.h"
+#include "string.h"
+#include "thread_context.h"
+#include "file.h"
+#include "print.h"

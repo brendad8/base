@@ -1,10 +1,7 @@
 
-#include "base_thread_context.h"
-
 thread_local ThreadContext* thread_ctx;
 
-void
-tctx_alloc(void)
+void tctx_alloc(void)
 {
     ArenaParams params = {0};
     params.reserve_size = MB(64);
@@ -16,15 +13,13 @@ tctx_alloc(void)
     thread_ctx->arenas[1] = arena_1;
 }
 
-void
-tctx_release(ThreadContext *thread_ctx)
+void tctx_release(ThreadContext *thread_ctx)
 {
   arena_release(thread_ctx->arenas[1]);
   arena_release(thread_ctx->arenas[0]);
 }
 
-Arena*
-tctx_get_scratch(Arena **conflicts, u64 count)
+Arena* tctx_get_scratch(Arena **conflicts, u64 count)
 {
     Arena *result = 0;
     Arena **arena_ptr = thread_ctx->arenas;

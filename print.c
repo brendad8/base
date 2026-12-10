@@ -84,21 +84,20 @@ int print_bytes_needed(const char *fmt, ...)
 {
     va_list ap;
     va_start(ap, fmt);
-    int result = print_bytes_neededv(fmt, ap)
+    int result = print_bytes_neededv(fmt, ap);
     va_end(ap);
     return result;
 }
 
-Str aprint(Arena* arena, const char* fmt, ...)
+String8 aprint(Arena* arena, const char* fmt, ...)
 {
-    Str result = {0};
+    String8 result = {0};
     va_list ap;
     va_start(ap, fmt);
 
     // NOTE(bcall): plus one for null termination
     u64 size_needed = print_bytes_neededv(fmt, ap) + 1;
     u8* buf = arena_push_array(arena, u8, size_needed);
-
     if (buf)
     {
         bnprintv((char*)buf, size_needed, fmt, ap);

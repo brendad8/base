@@ -20,14 +20,14 @@ enum ArenaFlags
     ArenaFlag_NoChain    = 1 << 0
 };
 
-typedef enum ArenaParams ArenaParams;
-typedef struct
+typedef struct ArenaParams ArenaParams;
+struct ArenaParams
 {
     u64 commit_size;    // size of memory chunks when committing memory from os
     u64 reserve_size;   // size of vmemory address space when reserving memory from os or capacity of backing memory
     ArenaFlags flags;
 
-} ArenaParams;
+};
 
 typedef struct Arena Arena;
 struct Arena
@@ -74,7 +74,7 @@ void      arena_clear              (Arena* arena);
 ArenaTemp arena_temp_begin         (Arena* arena);
 void      arena_temp_end           (ArenaTemp temp);
 
-#define   arena_push_array(arena, type, count)         (type*)arena_push_align((arena), sizeof(type)*(count), alignof(type)
+#define   arena_push_array(arena, type, count)         (type*)arena_push_align((arena), sizeof(type)*(count), alignof(type))
 #define   arena_push_array_no_zero(arena, type, count) (type*)arena_push_align_no_zero((arena), sizeof(type)*(count), alignof(type))
 
 #define   arena_push_struct(arena, type)               (type*)arena_push_align((arena), sizeof(type), alignof(type))

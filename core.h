@@ -39,22 +39,22 @@ typedef int64_t   b64;
  ***************************************************************************/
 
 #if defined(__clang__)
-    #define Compiler_clang 1
+    #define COMPILER_CLANG 1
 #elif defined(_MSC_VER)
-    #define Compiler_msvc 1
+    #define COMPILER_MSVC 1
 #elif defined(__GNUC__)
-    #define Compiler_gcc 1
+    #define COMPILER_GCC 1
 #else
     #error "unknown compiler"
 #endif
 
 
 #if defined(_WIN32)
-    #define OS_windows 1
+    #define OS_WINDOWS 1
 #elif defined(__linux__)
-    #define OS_linux 1
+    #define OS_LINUX 1
 #elif defined(__APPLE__)
-    #define OS_mac 1
+    #define OS_MAC 1
 #else
     #error "unknown platform"
 #endif
@@ -108,8 +108,8 @@ typedef int64_t   b64;
 #define mem_equal(ptr_a, ptr_b, len) (memcmp((ptr_a), (ptr_b), (len)) == 0)
 #define mem_compare(ptr_a, ptr_b, len) (memcmp((ptr_a), (ptr_b), (len)))
 
-#define mem_align_up_pow2(x,b)   (((x) + (b) - 1)&(~((b) - 1)))
-#define mem_align_down_pow2(x,b) ((x)&(~((b) - 1)))
+#define align_up_pow2(x,b)   (((x) + (b) - 1)&(~((b) - 1)))
+#define align_down_pow2(x,b) ((x)&(~((b) - 1)))
 
 #define KB(n)  (((u64)(n)) << 10)
 #define MB(n)  (((u64)(n)) << 20)
@@ -127,8 +127,8 @@ typedef int64_t   b64;
 
 #define min(a,b) (((a)<(b))?(a):(b))
 #define max(a,b) (((a)>(b))?(a):(b))
-#define clamp_top(a,x) min(a,x)
-#define clamp_bot(x,b) max(x,b)
+#define clamp_top(a,x) min((a),(x))
+#define clamp_bot(x,b) max((x),(b))
 #define clamp(a,x,b) (((x)<(a))?(a):((x)>(b))?(b):(x))
 
 #define foreach(it, count) for (int it = 0; i < (count); it += 1)
@@ -151,3 +151,11 @@ typedef int64_t   b64;
     #error "thread_local storage is not supported by this compiler"
 #endif
 
+#if COMPILER_MSVC
+    #define read_only __declspec(allocate(".rdata"))
+    #pragma section(".rdata", read)
+#elif COMPILER_GCC || COMPILER_CLANG
+    #define read_only __attribute__((section(".rodata")))
+#else
+    #define read_only
+#endif

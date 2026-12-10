@@ -1,8 +1,6 @@
 
 #pragma once
 
-#include "base_core.h"
-
 #define str8_lit(s)  str8_new((u8*)(s), (u64)(sizeof(s) - 1))
 #define str8_fmt "%.*s"
 #define str8_varg(s) (int)((s).len), ((s).ptr)

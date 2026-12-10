@@ -1,9 +1,6 @@
 
 #pragma once
 
-#include "base_core.h"
-#include "base_arena.h"
-
 typedef struct
 {
     Arena* arenas[2];

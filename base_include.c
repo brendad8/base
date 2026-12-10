@@ -1,7 +1,11 @@
 
-#include "base_allocator.c"
-#include "base_arena.c"
-#include "base_thread_context.c"
-#include "base_file.c"
-#include "base_format.c"
-#include "base_string.c"
+#if OS_WINDOWS
+    #include "win32.c"
+#else
+    #include "linux.c"
+#endif
+
+#include "arena.c"
+#include "thread_context.c"
+#include "print.c"
+#include "string.c"
