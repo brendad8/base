@@ -1,10 +1,6 @@
 
 /* arena.h - virtual memory backed arena allocator
 
-   To use this library, do this in *one* C file:
-      #define ARENA_IMPLEMENTATION
-      #include "base/arena.h"
-
    ACKNOWLEDGMENTS
    
       Adapted from base_arena.h 
@@ -14,15 +10,17 @@
 
 #pragma once
 
-#include "base_core.h"
-#include "base_allocator.h"
+/****************************************************************************
+ *          TYPES
+ ****************************************************************************/
 
-typedef int ArenaFlags;
-enum
+typedef enum ArenaFlags ArenaFlags;
+enum ArenaFlags 
 {
     ArenaFlag_NoChain    = 1 << 0
 };
 
+typedef enum ArenaParams ArenaParams;
 typedef struct
 {
     u64 commit_size;    // size of memory chunks when committing memory from os
@@ -48,12 +46,15 @@ struct Arena
 typedef struct ArenaTemp ArenaTemp;
 struct ArenaTemp
 {
-    Arena* arena;   // underlying arena
-    u64 pos;        // position when created
+    Arena* arena;
+    u64 pos;
 };
 
+/****************************************************************************
+ *          FUNCTIONS
+ ****************************************************************************/
 
-Arena*    arena_alloc              (ArenaParams);
+Arena*    arena_alloc              (ArenaParams params);
 void      arena_release            (Arena* arena);
 
 u64       arena_position           (Arena* arena);
@@ -78,6 +79,4 @@ void      arena_temp_end           (ArenaTemp temp);
 
 #define   arena_push_struct(arena, type)               (type*)arena_push_align((arena), sizeof(type), alignof(type))
 #define   arena_push_struct_no_zero(arena, type)       (type*)arena_push_align_no_zero((arena), sizeof(type), alignof(type))
-
-Allocator arena_make_allocator(Arena* arena);
 
