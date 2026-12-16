@@ -59,7 +59,7 @@ internal void* arena_push_impl(Arena* arena, u64 size, u64 align, bool zero)
     u64 pos_new = align_up_pow2(current->pos, align);
     u64 pos_new_end = pos_new + size;
 
-    if (pos_new_end > current->reserved && !(arena->flags & ArenaFlag_NoChain))
+    if (pos_new_end > current->reserved && !(arena->flags & ARENA_NO_CHAIN))
     {
         Arena* new_arena = NULL;
         ArenaParams new_params = {0};

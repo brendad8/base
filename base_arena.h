@@ -17,7 +17,7 @@
 typedef enum ArenaFlags ArenaFlags;
 enum ArenaFlags 
 {
-    ArenaFlag_NoChain    = 1 << 0
+    ARENA_NO_CHAIN    = 1 << 0
 };
 
 typedef struct ArenaParams ArenaParams;

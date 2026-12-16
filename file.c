@@ -1,16 +1,5 @@
 
-#if OS_WINDOWS
-    #include <windows.h>
-#else
-    #include <fcntl.h>
-    #include <unistd.h>
-    #include <sys/stat.h>
-#endif
-
-#include "base_file.h"
-
-File
-file_stdin(void)
+File file_stdin(void)
 {
     File result = {0};
 #if OS_WINDOWS
@@ -21,8 +10,7 @@ file_stdin(void)
     return result;
 }
 
-File
-file_stdout(void)
+File file_stdout(void)
 {
     File result = {0};
 #if OS_WINDOWS
@@ -33,8 +21,7 @@ file_stdout(void)
     return result;
 }
 
-File 
-file_stderr(void)
+File file_stderr(void)
 {
     File result = {0};
 #if OS_WINDOWS
@@ -45,8 +32,7 @@ file_stderr(void)
     return result;
 }
 
-File 
-file_open(const u8* path, FileAccessFlags flags)
+File file_open(String8 path, FileAccessFlags flags)
 {
     File result = {0};
 #if OS_WINDOWS
@@ -92,21 +78,8 @@ file_open(const u8* path, FileAccessFlags flags)
     return result;
 }
 
-File 
-file_open_str8(String8 path, FileAccessFlags flags)
-{
-    File result = {0};
-    ArenaTemp temp = tctx_scratch_begin(0, 0);
-    u8* path_temp = arena_push_array(temp.arena, u8, path.len + 1); 
-    mem_copy(path_temp, path.ptr, path.len);
-    path_temp[path.len] = '\0';
-    result = file_open(path_temp, flags);
-    tctx_scratch_end(temp);
-    return result;
-}
 
-void 
-file_close(File file)
+void file_close(File file)
 {
 #if OS_WINDOWS
     BOOL result = CloseHandle((HANDLE)file.fd);
@@ -117,8 +90,7 @@ file_close(File file)
     file.fd = 0;
 }
 
-int 
-file_write(File file, const u8* buf, int len)
+int file_write(File file, const u8* buf, int len)
 {
     int result;
 #if OS_WINDOWS
@@ -129,8 +101,7 @@ file_write(File file, const u8* buf, int len)
     return result;
 }
 
-int 
-file_read(File file, u8* buf, int len)
+int file_read(File file, u8* buf, int len)
 {
     int result;
 #if OS_WINDOWS
@@ -223,14 +194,3 @@ b32 file_set_read_pos(File file, u64 pos)
 #endif
     return result;
 }
-
-// bool file_iter_start(FileIter* iter, u8* path, FileIterFlags flags)
-// bool file_iter_start(ArenaTemp* tmp, u8* path, FileIterFlags flags)
-// {
-// }
-// bool file_iter_next(FileIter* iter, FileInfo* info)
-// {
-// }
-// void file_iter_end(FileIter* iter)
-// {
-// }

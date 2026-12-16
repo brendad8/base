@@ -111,10 +111,10 @@ typedef int64_t   b64;
 #define align_up_pow2(x,b)   (((x) + (b) - 1)&(~((b) - 1)))
 #define align_down_pow2(x,b) ((x)&(~((b) - 1)))
 
-#define KB(n)  (((u64)(n)) << 10)
-#define MB(n)  (((u64)(n)) << 20)
-#define GB(n)  (((u64)(n)) << 30)
-#define TB(n)  (((u64)(n)) << 40)
+#define KB(n) (((u64)(n)) << 10)
+#define MB(n) (((u64)(n)) << 20)
+#define GB(n) (((u64)(n)) << 30)
+#define TB(n) (((u64)(n)) << 40)
 
 #if COMPILER_CLANG
     #define branch_expect(expr, val) __builtin_expect((expr), (val))
@@ -130,8 +130,6 @@ typedef int64_t   b64;
 #define clamp_top(a,x) min((a),(x))
 #define clamp_bot(x,b) max((x),(b))
 #define clamp(a,x,b) (((x)<(a))?(a):((x)>(b))?(b):(x))
-
-#define foreach(it, count) for (int it = 0; i < (count); it += 1)
 
 /***************************************************************************
  *          KEYWORDS
@@ -159,3 +157,5 @@ typedef int64_t   b64;
 #else
     #define read_only
 #endif
+
+
