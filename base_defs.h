@@ -33,7 +33,6 @@ typedef int16_t   b16;
 typedef int32_t   b32;
 typedef int64_t   b64;
 
-
 /***************************************************************************
  *          DEFINES
  ***************************************************************************/
@@ -47,7 +46,6 @@ typedef int64_t   b64;
 #else
     #error "unknown compiler"
 #endif
-
 
 #if defined(_WIN32)
     #define OS_WINDOWS 1
@@ -103,33 +101,19 @@ typedef int64_t   b64;
 
 #define countof(a)  ((sizeof(a) / sizeof(*(a))))
 
-#define mem_zero(ptr, len) memset((ptr), 0, (len))
-#define mem_copy(dest, src, len) memmove((dest), (src), (len))
-#define mem_equal(ptr_a, ptr_b, len) (memcmp((ptr_a), (ptr_b), (len)) == 0)
-#define mem_compare(ptr_a, ptr_b, len) (memcmp((ptr_a), (ptr_b), (len)))
-
-#define align_up_pow2(x,b)   (((x) + (b) - 1)&(~((b) - 1)))
-#define align_down_pow2(x,b) ((x)&(~((b) - 1)))
+#define ALIGN_UP_POW2(x,b)   (((x) + (b) - 1)&(~((b) - 1)))
+#define ALIGN_DOWN_POW2(x,b) ((x)&(~((b) - 1)))
 
 #define KB(n) (((u64)(n)) << 10)
 #define MB(n) (((u64)(n)) << 20)
 #define GB(n) (((u64)(n)) << 30)
 #define TB(n) (((u64)(n)) << 40)
 
-#if COMPILER_CLANG
-    #define branch_expect(expr, val) __builtin_expect((expr), (val))
-#else
-    #define branch_expect(expr, val) (expr)
-#endif
-
-#define branch_likely(expr) branch_expect(expr,1)
-#define branch_unlikely(expr) branch_expect(expr,0)
-
-#define min(a,b) (((a)<(b))?(a):(b))
-#define max(a,b) (((a)>(b))?(a):(b))
-#define clamp_top(a,x) min((a),(x))
-#define clamp_bot(x,b) max((x),(b))
-#define clamp(a,x,b) (((x)<(a))?(a):((x)>(b))?(b):(x))
+#define MIN(a,b) (((a)<(b))?(a):(b))
+#define MAX(a,b) (((a)>(b))?(a):(b))
+#define CLAMP_TOP(a,x) min((a),(x))
+#define CLAMP_BOT(x,b) max((x),(b))
+#define CLAMP(a,x,b) (((x)<(a))?(a):((x)>(b))?(b):(x))
 
 /***************************************************************************
  *          KEYWORDS

@@ -17,8 +17,8 @@ Arena* arena_alloc(ArenaParams params)
     if (commit_size == 0) commit_size = arena_default_commit_size;
     if (reserve_size == 0) reserve_size = arena_default_commit_size;
 
-    commit_size  = align_up_pow2(commit_size, info.page_size);
-    reserve_size = align_up_pow2(reserve_size, info.page_size);
+    commit_size  = ALIGN_UP_POW2(commit_size, info.page_size);
+    reserve_size = ALIGN_UP_POW2(reserve_size, info.page_size);
 
     void* base = mem_reserve(reserve_size);
     mem_commit(base, commit_size);
@@ -56,7 +56,7 @@ internal void* arena_push_impl(Arena* arena, u64 size, u64 align, bool zero)
     u64 size_to_zero = size;
     Arena* current = arena->current;
 
-    u64 pos_new = align_up_pow2(current->pos, align);
+    u64 pos_new = ALIGN_UP_POW2(current->pos, align);
     u64 pos_new_end = pos_new + size;
 
     if (pos_new_end > current->reserved && !(arena->flags & ARENA_NO_CHAIN))
@@ -69,7 +69,7 @@ internal void* arena_push_impl(Arena* arena, u64 size, u64 align, bool zero)
 
         if (size > new_params.reserve_size - ARENA_HEADER_SIZE)
         {
-            new_params.reserve_size = align_up_pow2(size + ARENA_HEADER_SIZE, align);
+            new_params.reserve_size = ALIGN_UP_POW2(size + ARENA_HEADER_SIZE, align);
             new_params.commit_size = new_params.reserve_size;
         }
 
@@ -80,12 +80,12 @@ internal void* arena_push_impl(Arena* arena, u64 size, u64 align, bool zero)
         stack_push_n(arena->current, new_arena, prev);
 
         current = new_arena;
-        pos_new = align_up_pow2(current->pos, align);
+        pos_new = ALIGN_UP_POW2(current->pos, align);
         pos_new_end = pos_new + size;
     }
     else if (arena->committed < pos_new_end)
     {
-        u64 commit_size = align_up_pow2(pos_new_end, current->commit_size) - current->committed;
+        u64 commit_size = ALIGN_UP_POW2(pos_new_end, current->commit_size) - current->committed;
         char* commit_start = (char *)current + current->committed;
         mem_commit(commit_start, commit_size);
         current->committed += commit_size;
@@ -174,4 +174,44 @@ void arena_temp_end(ArenaTemp temp)
     arena_pop_to(temp.arena, temp.pos);
 }
 
+global thread_local Arena* scratch_arenas[2] = {0};
 
+ArenaTemp arena_scratch_get(Arena** conflicts, u32 num_conflicts) 
+{
+    i32 scratch_index = -1;
+
+    for (i32 i = 0; i < 2; i++) 
+    {
+        b32 conflict_found = false;
+        for (u32 j = 0; j < num_conflicts; j++) 
+        {
+            if (scratch_arenas[i] == conflicts[j]) 
+            {
+                conflict_found = true;
+                break;
+            }
+        }
+        if (!conflict_found) 
+        {
+            scratch_index = i;
+            break;
+        }
+    }
+
+    if (scratch_index == -1) 
+    {
+        return (ArenaTemp){0};
+    }
+
+    if (scratch_arenas[scratch_index] == NULL) 
+    {
+        scratch_arenas[scratch_index] = arena_alloc((ArenaParams){0});
+    }
+
+    return arena_temp_begin(scratch_arenas[scratch_index]);
+}
+
+void arena_scratch_release(ArenaTemp scratch) 
+{
+    arena_temp_end(scratch);
+}
