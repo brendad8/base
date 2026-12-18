@@ -69,20 +69,29 @@ File file_stderr(void)
     return result;
 }
 
+// TODO(bcall): just do u16 string?
 File file_open_(const u8* path, FileAccessFlags flags)
 {
     File result = {0};
     DWORD access_flags = 0;
     DWORD share_mode = 0;
     DWORD creation_disposition = OPEN_EXISTING;
-    if(flags & FileAccess_Read)        {access_flags |= GENERIC_READ;}
-    if(flags & FileAccess_Write)       {access_flags |= GENERIC_WRITE;}
-    if(flags & FileAccess_Execute)     {access_flags |= GENERIC_EXECUTE;}
-    if(flags & FileAccess_ShareRead)   {share_mode |= FILE_SHARE_READ;}
-    if(flags & FileAccess_ShareWrite)  {share_mode |= FILE_SHARE_WRITE|FILE_SHARE_DELETE;}
-    if(flags & FileAccess_Write)       {creation_disposition = CREATE_ALWAYS;}
-    if(flags & FileAccess_Append)      {creation_disposition = OPEN_ALWAYS; access_flags |= FILE_APPEND_DATA; }
-    HANDLE handle = CreateFileA((char*)path, access_flags, share_mode, NULL, creation_disposition, FILE_ATTRIBUTE_NORMAL, 0);
+    if(flags & FILE_ACCESS_READ)        {access_flags |= GENERIC_READ;}
+    if(flags & FILE_ACCESS_WRITE)       {access_flags |= GENERIC_WRITE;}
+    if(flags & FILE_ACCESS_EXECUTE)     {access_flags |= GENERIC_EXECUTE;}
+    if(flags & FILE_ACCESS_SHARE_READ)  {share_mode |= FILE_SHARE_READ;}
+    if(flags & FILE_ACCESS_SHARE_WRITE) {share_mode |= FILE_SHARE_WRITE|FILE_SHARE_DELETE;}
+    if(flags & FILE_ACCESS_WRITE)       {creation_disposition = CREATE_ALWAYS;}
+    if(flags & FILE_ACCESS_APPEND)      {creation_disposition = OPEN_ALWAYS; access_flags |= FILE_APPEND_DATA; }
+    HANDLE handle = CreateFileA(
+        (char*)path, 
+        access_flags, 
+        share_mode, 
+        NULL, 
+        creation_disposition, 
+        FILE_ATTRIBUTE_NORMAL, 
+        0
+    );
     if(handle != INVALID_HANDLE_VALUE)
     {
         result.fd = (u64)handle;
@@ -95,15 +104,16 @@ File file_open_(const u8* path, FileAccessFlags flags)
     return result;
 }
 
+// TODO(bcall): just do u16 string?
 File file_open(String8 path, FileAccessFlags flags)
 {
     File result = {0};
-    ArenaTemp temp = tctx_scratch_begin(0, 0);
-    u8* path_temp = arena_push_array(temp.arena, u8, path.len + 1); 
-    mem_copy(path_temp, path.ptr, path.len);
+    ArenaTemp temp = arena_scratch_begin(NULL, 0);
+    u8* path_temp = ARENA_PUSH_ARRAY(temp.arena, u8, path.len + 1); 
+    memcpy(path_temp, path.ptr, path.len);
     path_temp[path.len] = '\0';
     result = file_open_(path_temp, flags);
-    tctx_scratch_end(temp);
+    arena_scratch_end(temp);
     return result;
 }
 

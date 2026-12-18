@@ -7,7 +7,7 @@
 
 MemoryInfo mem_get_info(void)
 {
-    VirtualMemoryInfo info = {0};
+    MemoryInfo info = {0};
     u64 page_size = (u64)sysconf(_SC_PAGESIZE);
     info.page_size = page_size;
     info.allocation_granularity = page_size;
@@ -17,7 +17,7 @@ MemoryInfo mem_get_info(void)
 void* mem_reserve(u64 size)
 {
     void* result = NULL;
-    VirtualMemoryInfo info = vm_get_info();
+    MemoryInfo info = mem_get_info();
     size = ARENA_ALIGN_UP_POW2(size, info.allocation_granularity);
     ptr = mmap(NULL, size, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     return ptr;
@@ -25,7 +25,7 @@ void* mem_reserve(u64 size)
 
 bool mem_commit(void* ptr, u64 size)
 {
-    VirtualMemoryInfo info = vm_get_info();
+    MemoryInfo info = mem_get_info();
     size = ARENA_ALIGN_UP_POW2(size, info.page_size);
     int result = mprotect(ptr, size, PROT_READ | PROT_WRITE);
     return (result == 0);
@@ -33,7 +33,7 @@ bool mem_commit(void* ptr, u64 size)
 
 bool mem_decommit(void* ptr, u64 size)
 {
-    VirtualMemoryInfo info = vm_get_info();
+    MemoryInfo info = mem_get_info();
     size = ARENA_ALIGN_UP_POW2(size, info.page_size);
     int result = madvise(ptr, size, MADV_DONTNEED);
     mprotect(ptr, size, PROT_NONE);
@@ -74,15 +74,15 @@ File file_open(const u8* path, FileAccessFlags flags)
 {
     File result = {0};
     int open_flags = 0;
-    if ((flags & FileAccess_Read) && (flags & FileAccess_Write))
+    if ((flags & FILE_ACCESS_READ) && (flags & FILE_ACCESS_WRITE))
         open_flags = O_RDWR;
-    else if (flags & FileAccess_Write)
+    else if (flags & FILE_ACCESS_WRITE)
         open_flags = O_WRONLY;
-    else if (flags & FileAccess_Read)
+    else if (flags & FILE_ACCESS_READ)
         open_flags = O_RDONLY;
-    if (flags & FileAccess_Append)
+    if (flags & FILE_ACCESS_APPEND)
         open_flags |= O_APPEND;
-    if (flags & (FileAccess_Write | FileAccess_Append))
+    if (flags & (FILE_ACCESS_WRITE | FILE_ACCESS_APPEND))
         open_flags |= O_CREAT;
     open_flags |= O_CLOEXEC;
     int fd = open((char *)path, open_flags, 0755);

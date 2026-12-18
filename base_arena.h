@@ -54,29 +54,28 @@ struct ArenaTemp
  *          FUNCTIONS
  ****************************************************************************/
 
-Arena*    arena_alloc              (ArenaParams params);
-void      arena_release            (Arena* arena);
+Arena*    arena_alloc            (ArenaParams params);
+void      arena_release          (Arena* arena);
+                                 
+u64       arena_position         (Arena* arena);
+u64       arena_commited         (Arena* arena);
+u64       arena_reserved         (Arena* arena);
 
-u64       arena_position           (Arena* arena);
-u64       arena_commited           (Arena* arena);
-u64       arena_reserved           (Arena* arena);
+void*     arena_push             (Arena* arena, u64 size);
+void*     arena_push_nz          (Arena* arena, u64 size);
 
-void*     arena_push               (Arena* arena, u64 size);
-void*     arena_push_no_zero       (Arena* arena, u64 size);
+void*     arena_push_align       (Arena* arena, u64 size, u64 align);
+void*     arena_push_align_nz    (Arena* arena, u64 size, u64 align);
 
-void*     arena_push_align         (Arena* arena, u64 size, u64 align);
-void*     arena_push_align_no_zero (Arena* arena, u64 size, u64 align);
+void      arena_pop_to           (Arena* arena, u64 pos);
+void      arena_pop              (Arena* arena, u64 size);
+void      arena_clear            (Arena* arena);
+                                 
+ArenaTemp arena_temp_begin       (Arena* arena);
+void      arena_temp_end         (ArenaTemp temp);
 
-void      arena_pop_to             (Arena* arena, u64 pos);
-void      arena_pop                (Arena* arena, u64 size);
-void      arena_clear              (Arena* arena);
+#define   ARENA_PUSH_ARRAY(arena, type, count)    (type*)arena_push_align((arena), sizeof(type)*(count), alignof(type))
+#define   ARENA_PUSH_ARRAY_NZ(arena, type, count) (type*)arena_push_align_no_zero((arena), sizeof(type)*(count), alignof(type))
 
-ArenaTemp arena_temp_begin         (Arena* arena);
-void      arena_temp_end           (ArenaTemp temp);
-
-#define   arena_push_array(arena, type, count)         (type*)arena_push_align((arena), sizeof(type)*(count), alignof(type))
-#define   arena_push_array_no_zero(arena, type, count) (type*)arena_push_align_no_zero((arena), sizeof(type)*(count), alignof(type))
-
-#define   arena_push_struct(arena, type)               (type*)arena_push_align((arena), sizeof(type), alignof(type))
-#define   arena_push_struct_no_zero(arena, type)       (type*)arena_push_align_no_zero((arena), sizeof(type), alignof(type))
-
+#define   ARENA_PUSH_STRUCT(arena, type)          (type*)arena_push_align((arena), sizeof(type), alignof(type))
+#define   ARENA_PUSH_STRUCT_NZ(arena, type)       (type*)arena_push_align_no_zero((arena), sizeof(type), alignof(type))
