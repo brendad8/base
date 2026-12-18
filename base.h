@@ -1,7 +1,7 @@
 
 #pragma once
 
-#include "core.h"
+#include "base_defs.h"
 
 #if OS_WINDOWS
     #include <windows.h>
@@ -12,10 +12,5 @@
     #include <sys/stat.h>
 #endif
 
-#include "memory.h"
-#include "linklist.h"
-#include "arena.h"
-#include "string.h"
-#include "thread_context.h"
-#include "file.h"
-#include "print.h"
+#include "base_arena.h"
+#include "base_linklist.h"
