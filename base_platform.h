@@ -34,19 +34,25 @@ enum
  *          FUNCTIONS
  ****************************************************************************/
 
-MemoryInfo    mem_get_info     (void);
-void*         mem_reserve      (u64 size);
-b32           mem_commit       (void* ptr, u64 size);
-b32           mem_decommit     (void* ptr, u64 size);
-void          mem_release      (void* ptr, u64 size);
+MemoryInfo    plat_mem_get_info            (void);
+void*         plat_mem_reserve             (u64 size);
+b32           plat_mem_commit              (void* ptr, u64 size);
+b32           plat_mem_decommit            (void* ptr, u64 size);
+void          plat_mem_release             (void* ptr, u64 size);
 
-File          file_stdin       (void);
-File          file_stdout      (void);
-File          file_stderr      (void);
-File          file_open        (Str path, FileAccessFlags flags);
-void          file_close       (File file);
-int           file_write       (File file, const u8* buf, int size);
-int           file_read        (File file, u8* buf, int size);
-Str           file_read_all    (File file, Arena* arena);
-u64           file_get_size    (File file);
+File          plat_file_stdin              (void);
+File          plat_file_stdout             (void);
+File          plat_file_stderr             (void);
+File          plat_file_open               (Str path, FileAccessFlags flags);
+void          plat_file_close              (File file);
+int           plat_file_write              (File file, const u8* buf, int size);
+int           plat_file_read               (File file, u8* buf, int size);
+u64           plat_file_get_size           (File file);
+
+DenseTime     plat_dense_time_now_utc      (void);
+DenseTime     plat_dense_time_now_local    (void);
+DateTime      plat_date_time_now_utc       (void);
+DateTime      plat_date_time_now_local     (void);
+DateTime      plat_date_time_utc_to_local  (void);
+DateTime      plat_date_time_local_to_utc  (void);
 

@@ -135,3 +135,100 @@ u64 file_get_read_pos(File file)
         result = (u64)pos;
     return result;
 }
+
+DateTime date_time_now_utc(void)
+{
+    struct timeval tv;
+    gettimeofday(&tv, 0);
+    DenseTime now = dense_unix_epoch + (tv.tv_sec * DT_SEC_TO_USEC) + tv.tv_usec;
+    return date_time_from_dense(now);
+}
+
+DateTime date_time_now_local(void)
+{
+    struct timeval tv;
+    gettimeofday(&tv, 0);
+    time_t t = tv.tv_sec;
+    struct tm tm_local;
+    localtime_r(&t, &tm_local);
+    return (DateTime) {
+        .year  = tm_local.tm_year + 1900,
+        .month = tm_local.tm_mon + 1,
+        .day   = tm_local.tm_mday,
+        .hour  = tm_local.tm_hour,
+        .min   = tm_local.tm_min,
+        .sec   = tm_local.tm_sec,
+        .msec  = tv.tv_usec / 1000,
+        .usec  = tv.tv_usec % 1000
+    };
+}
+
+b32 date_time_local_to_utc(DateTime local, DateTime* utc)
+{
+    struct tm tm_local = {
+        .tm_sec   = local.sec,
+        .tm_min   = local.min,
+        .tm_hour  = local.hour,
+        .tm_mday  = local.day,
+        .tm_mon   = local.month - 1,
+        .tm_year  = local.year - 1900,
+        .tm_isdst = -1
+    };
+
+    time_t t = mktime(&tm_local);
+
+    if (t == (time_t)-1)
+        return false;
+
+    struct tm tm_utc;
+
+    if (gmtime_r(&t, &tm_utc) == NULL)
+        return false;
+
+    utc->year  = tm_utc.tm_year + 1900;
+    utc->month = tm_utc.tm_mon + 1;
+    utc->day   = tm_utc.tm_mday;
+    utc->hour  = tm_utc.tm_hour;
+    utc->min   = tm_utc.tm_min;
+    utc->sec   = tm_utc.tm_sec;
+    utc->msec  = local.msec;
+    utc->usec  = local.usec;
+
+    return true;
+}
+
+b32 date_time_utc_to_local(DateTime utc, DateTime* local)
+{
+    struct tm tm_utc = {
+        .tm_sec   = utc.sec,
+        .tm_min   = utc.min,
+        .tm_hour  = utc.hour,
+        .tm_mday  = utc.day,
+        .tm_mon   = utc.month - 1,
+        .tm_year  = utc.year - 1900,
+        .tm_isdst = 0
+    };
+
+    time_t t = timegm(&tm_utc);
+
+    if (t == (time_t)-1)
+        return false;
+
+    struct tm tm_local;
+
+    if (localtime_r(&t, &tm_local) == NULL)
+        return false;
+
+    local->year  = tm_local.tm_year + 1900;
+    local->month = tm_local.tm_mon + 1;
+    local->day   = tm_local.tm_mday;
+    local->hour  = tm_local.tm_hour;
+    local->min   = tm_local.tm_min;
+    local->sec   = tm_local.tm_sec;
+    local->msec  = utc.msec;
+    local->usec  = utc.usec;
+
+    return true;
+}
+
+
